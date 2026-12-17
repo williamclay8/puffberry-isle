@@ -25,7 +25,9 @@ npm run preview
 
 ## Deploy
 
-The live site is [https://williamclay8.github.io/puffberry-isle/](https://williamclay8.github.io/puffberry-isle/). A push to `main` runs `.github/workflows/pages.yml`, which builds with `VITE_BASE=/puffberry-isle/` and publishes that folder with GitHub Actions. Clay’s desk is [https://williamclay8.github.io/puffberry-isle/#/giver](https://williamclay8.github.io/puffberry-isle/#/giver).
+The address is [https://williamclay8.github.io/puffberry-isle/](https://williamclay8.github.io/puffberry-isle/). Clay’s desk is [https://williamclay8.github.io/puffberry-isle/#/giver](https://williamclay8.github.io/puffberry-isle/#/giver).
+
+A push to `main` runs `.github/workflows/pages.yml`, which builds with `VITE_BASE=/puffberry-isle/`. When GitHub Pages is set to deploy with Actions, that workflow publishes the site. Until that setting exists, the same build is pushed to the `gh-pages` branch (with a `.nojekyll` file). Turn the site on once at [the Pages settings](https://github.com/williamclay8/puffberry-isle/settings/pages): Build and deployment, Source **Deploy from a branch**, branch **gh-pages**, folder **/ (root)**, then Save. Choosing **GitHub Actions** instead also works; re-run “Deploy GitHub Pages” after saving.
 
 The island clock uses the phone’s local time and time zone.
 

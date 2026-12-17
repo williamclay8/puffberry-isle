@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages_ready: ${{ steps.pages.outcome }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,14 +36,34 @@ jobs:
         env:
           VITE_BASE: /puffberry-isle/
       - name: Setup Pages
+        id: pages
+        continue-on-error: true
         uses: actions/configure-pages@v5
       - name: Upload artifact
+        if: steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Publish gh-pages branch
+        if: steps.pages.outcome != 'success'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/puffberry-site
+          mkdir /tmp/puffberry-site
+          cp -a dist/. /tmp/puffberry-site/
+          touch /tmp/puffberry-site/.nojekyll
+          git -C /tmp/puffberry-site init -b gh-pages
+          git -C /tmp/puffberry-site config user.name "github-actions[bot]"
+          git -C /tmp/puffberry-site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C /tmp/puffberry-site add -A
+          git -C /tmp/puffberry-site commit -m "Publish production site"
+          git -C /tmp/puffberry-site push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
 
   deploy:
     needs: build
+    if: needs.build.outputs.pages_ready == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
